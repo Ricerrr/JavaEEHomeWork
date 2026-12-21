@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.exam.mapper.WrongBookMapper">
+
+    <select id="findOne" resultType="com.example.exam.entity.WrongBook">
+        SELECT id, user_id, question_id, wrong_count, last_wrong_time, is_mastered
+        FROM wrong_book WHERE user_id = #{userId} AND question_id = #{questionId}
+    </select>
+
+    <insert id="insert" parameterType="com.example.exam.entity.WrongBook">
+        INSERT INTO wrong_book (user_id, question_id, wrong_count, last_wrong_time, is_mastered)
+        VALUES (#{userId}, #{questionId}, #{wrongCount}, NOW(), #{isMastered})
+    </insert>
+
+    <update id="update" parameterType="com.example.exam.entity.WrongBook">
+        UPDATE wrong_book SET wrong_count = wrong_count + 1, last_wrong_time = NOW(), is_mastered = 0
+        WHERE id = #{id}
+    </update>
+
+    <select id="findList" resultType="com.example.exam.entity.WrongBook">
+        SELECT id, user_id, question_id, wrong_count, last_wrong_time, is_mastered
+        FROM wrong_book
+        <where>
+            user_id = #{params.userId}
+            <if test="params.isMastered != null and params.isMastered != ''">AND is_mastered = #{params.isMastered}</if>
+            <if test="params.subjectId != null and params.subjectId != ''">
+                AND question_id IN (SELECT id FROM question WHERE subject_id = #{params.subjectId})
+            </if>
+        </where>
+        ORDER BY last_wrong_time DESC
+        LIMIT #{params.offset}, #{params.pageSize}
+    </select>
+
+    <select id="countList" resultType="long">
+        SELECT COUNT(*) FROM wrong_book
+        <where>
+            user_id = #{params.userId}
+            <if test="params.isMastered != null and params.isMastered != ''">AND is_mastered = #{params.isMastered}</if>
+            <if test="params.subjectId != null and params.subjectId != ''">
+                AND question_id IN (SELECT id FROM question WHERE subject_id = #{params.subjectId})
+            </if>
+        </where>
+    </select>
+
+    <update id="markMastered">
+        UPDATE wrong_book SET is_mastered = 1 WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM wrong_book WHERE id = #{id}
+    </delete>
+</mapper>

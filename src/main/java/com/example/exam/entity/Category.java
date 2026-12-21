@@ -1,0 +1,12 @@
+package com.example.exam.entity;
+
+import lombok.Data;
+
+@Data
+public class Category {
+    private Long id;
+    private String name;
+    private Integer subjectId;
+    private Long parentId;
+    private Integer sort;
+}

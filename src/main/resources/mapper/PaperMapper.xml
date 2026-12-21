@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.exam.mapper.PaperMapper">
+
+    <sql id="columns">id, title, subject_id, grade, total_score, question_count, duration, create_by, create_time</sql>
+
+    <select id="findList" resultType="com.example.exam.entity.Paper">
+        SELECT <include refid="columns"/> FROM paper
+        <where>
+            <if test="params.subjectId != null and params.subjectId != ''">AND subject_id = #{params.subjectId}</if>
+            <if test="params.grade != null and params.grade != ''">AND grade = #{params.grade}</if>
+        </where>
+        ORDER BY id DESC
+        <if test="params.limit != null">LIMIT #{params.limit}</if>
+    </select>
+
+    <select id="findById" resultType="com.example.exam.entity.Paper">
+        SELECT <include refid="columns"/> FROM paper WHERE id = #{id}
+    </select>
+
+    <insert id="insert" parameterType="com.example.exam.entity.Paper" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO paper (title, subject_id, grade, total_score, question_count, duration, create_by)
+        VALUES (#{title}, #{subjectId}, #{grade}, #{totalScore}, #{questionCount}, #{duration}, #{createBy})
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM paper WHERE id = #{id}
+    </delete>
+
+    <insert id="insertPaperQuestion" parameterType="com.example.exam.entity.PaperQuestion">
+        INSERT INTO paper_question (paper_id, question_id, score, sort)
+        VALUES (#{paperId}, #{questionId}, #{score}, #{sort})
+    </insert>
+
+    <select id="findQuestions" resultType="com.example.exam.entity.PaperQuestion">
+        SELECT id, paper_id, question_id, score, sort FROM paper_question
+        WHERE paper_id = #{paperId} ORDER BY sort
+    </select>
+
+    <delete id="deletePaperQuestions">
+        DELETE FROM paper_question WHERE paper_id = #{paperId}
+    </delete>
+</mapper>

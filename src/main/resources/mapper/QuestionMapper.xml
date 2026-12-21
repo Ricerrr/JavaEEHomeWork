@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.exam.mapper.QuestionMapper">
+
+    <sql id="columns">id, subject_id, grade, star, q_type, title, answer, analysis, knowledge_point, source, status, create_time</sql>
+
+    <sql id="filter">
+        <where>
+            status = 1
+            <if test="params.subjectId != null and params.subjectId != ''">
+                AND subject_id = #{params.subjectId}
+            </if>
+            <if test="params.grade != null and params.grade != ''">
+                AND grade = #{params.grade}
+            </if>
+            <if test="params.star != null and params.star != ''">
+                AND star = #{params.star}
+            </if>
+            <if test="params.qType != null and params.qType != ''">
+                AND q_type = #{params.qType}
+            </if>
+            <if test="params.keyword != null and params.keyword != ''">
+                AND (title LIKE CONCAT('%', #{params.keyword}, '%') OR knowledge_point LIKE CONCAT('%', #{params.keyword}, '%'))
+            </if>
+        </where>
+    </sql>
+
+    <select id="findList" resultType="com.example.exam.entity.Question">
+        SELECT <include refid="columns"/> FROM question
+        <include refid="filter"/>
+        ORDER BY id DESC
+        LIMIT #{params.offset}, #{params.pageSize}
+    </select>
+
+    <select id="countList" resultType="long">
+        SELECT COUNT(*) FROM question <include refid="filter"/>
+    </select>
+
+    <select id="findById" resultType="com.example.exam.entity.Question">
+        SELECT <include refid="columns"/> FROM question WHERE id = #{id}
+    </select>
+
+    <select id="findRandom" resultType="com.example.exam.entity.Question">
+        SELECT <include refid="columns"/> FROM question
+        <include refid="filter"/>
+        ORDER BY RAND()
+        LIMIT #{params.limit}
+    </select>
+
+    <insert id="insert" parameterType="com.example.exam.entity.Question" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO question (subject_id, grade, star, q_type, title, answer, analysis, knowledge_point, source, status)
+        VALUES (#{subjectId}, #{grade}, #{star}, #{qType}, #{title}, #{answer}, #{analysis}, #{knowledgePoint}, #{source}, #{status})
+    </insert>
+
+    <update id="update" parameterType="com.example.exam.entity.Question">
+        UPDATE question SET subject_id=#{subjectId}, grade=#{grade}, star=#{star}, q_type=#{qType},
+            title=#{title}, answer=#{answer}, analysis=#{analysis}, knowledge_point=#{knowledgePoint}, status=#{status}
+        WHERE id=#{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM question WHERE id = #{id}
+    </delete>
+</mapper>

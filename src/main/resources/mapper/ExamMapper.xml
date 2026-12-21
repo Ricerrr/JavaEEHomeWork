@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.exam.mapper.ExamMapper">
+
+    <sql id="columns">id, user_id, paper_id, paper_title, subject_id, grade, total_score, score, correct_count, wrong_count, question_count, start_time, submit_time, status</sql>
+
+    <insert id="insertRecord" parameterType="com.example.exam.entity.ExamRecord" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO exam_record (user_id, paper_id, paper_title, subject_id, grade, total_score, question_count, status)
+        VALUES (#{userId}, #{paperId}, #{paperTitle}, #{subjectId}, #{grade}, #{totalScore}, #{questionCount}, #{status})
+    </insert>
+
+    <update id="updateRecord" parameterType="com.example.exam.entity.ExamRecord">
+        UPDATE exam_record SET score=#{score}, correct_count=#{correctCount}, wrong_count=#{wrongCount},
+            submit_time=#{submitTime}, status=#{status} WHERE id=#{id}
+    </update>
+
+    <select id="findRecordById" resultType="com.example.exam.entity.ExamRecord">
+        SELECT <include refid="columns"/> FROM exam_record WHERE id = #{id}
+    </select>
+
+    <select id="findRecords" resultType="com.example.exam.entity.ExamRecord">
+        SELECT <include refid="columns"/> FROM exam_record
+        <where>
+            user_id = #{params.userId}
+            <if test="params.status != null and params.status != ''">AND status = #{params.status}</if>
+            <if test="params.subjectId != null and params.subjectId != ''">AND subject_id = #{params.subjectId}</if>
+        </where>
+        ORDER BY submit_time DESC, id DESC
+        LIMIT #{params.offset}, #{params.pageSize}
+    </select>
+
+    <select id="countRecords" resultType="long">
+        SELECT COUNT(*) FROM exam_record
+        <where>
+            user_id = #{params.userId}
+            <if test="params.status != null and params.status != ''">AND status = #{params.status}</if>
+            <if test="params.subjectId != null and params.subjectId != ''">AND subject_id = #{params.subjectId}</if>
+        </where>
+    </select>
+
+    <insert id="insertDetail" parameterType="com.example.exam.entity.AnswerDetail">
+        INSERT INTO answer_detail (record_id, question_id, user_answer, correct_answer, is_correct, score, title, options, analysis)
+        VALUES (#{recordId}, #{questionId}, #{userAnswer}, #{correctAnswer}, #{isCorrect}, #{score}, #{title}, #{options}, #{analysis})
+    </insert>
+
+    <select id="findDetails" resultType="com.example.exam.entity.AnswerDetail">
+        SELECT id, record_id, question_id, user_answer, correct_answer, is_correct, score, title, options, analysis
+        FROM answer_detail WHERE record_id = #{recordId} ORDER BY id
+    </select>
+</mapper>
